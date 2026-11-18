@@ -9,24 +9,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Zen+Old+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* --- greige palette, elevated from the client's rough --- */
-    --pearl:      #F3F0EB;   /* page base */
-    --sand:       #E7E1D8;   /* raised cards */
-    --taupe:      #D3CABE;   /* section blocks */
-    --stone:      #A79F95;   /* the rough's characteristic mid-grey */
-    --stone-deep: #8C857B;
-    --ink:        #36322D;   /* primary text */
-    --ink-soft:   #6C655B;   /* secondary text */
-    --line:       #C9C0B4;
-    --clay:       #BE896B;   /* the single warm accent — patient voice + CTA */
-    --clay-soft:  #D8B9A3;
-    --white:      #FBFAF7;
+    /* --- 透明感のあるピンクベージュ系（2026-11 デザイン変更） --- */
+    --bg:         #F7F2EE;   /* ページの地 */
+    --bg-2:       #F1E9E3;   /* 少し濃い地（グラデーション用） */
+    --card:       rgba(255,255,255,.62);   /* 半透明の白カード */
+    --card-line:  rgba(255,255,255,.95);
+    --ink:        #3E342E;   /* 本文の濃い色 */
+    --ink-soft:   #6E625A;   /* 補足の文字 */
+    --line:       #DCCFC6;
+    --mauve:      #A98C7C;   /* 選択中ボタン・年代バッジ・患者様の声 */
+    --mauve-soft: #EFE3DB;   /* タグの地 */
+    --accent:     #B98774;   /* 「専門看護師」など差し色 */
+    --white:      #FFFDFB;
+    --shadow:     0 14px 34px -18px rgba(120,92,76,.32);
 
     --serif: "Cormorant Garamond", serif;
     --mincho: "Zen Old Mincho", serif;
     --gothic: "Zen Kaku Gothic New", sans-serif;
 
-    --col: 468px;         /* phone-LP column width */
+    --col: 468px;         /* スマホLPの横幅 */
     --ease: cubic-bezier(.22,.61,.36,1);
   }
 
@@ -35,225 +36,316 @@
   body{
     font-family:var(--gothic);
     color:var(--ink);
-    background:var(--stone);
+    background:#E4D9D1;
     line-height:1.9;
     letter-spacing:.02em;
     font-weight:300;
     -webkit-font-smoothing:antialiased;
   }
 
-  /* ambient backdrop on wide screens; the LP itself is a centered phone column */
+  /* PCで見たときも、スマホ幅の1カラムを中央に表示 */
   .frame{
     max-width:var(--col);
     margin:0 auto;
-    background:var(--pearl);
+    background:var(--bg);   /* 地の色はページ全体で1色にそろえる（セクションの境目を出さない） */
     position:relative;
     overflow:hidden;
-    box-shadow:0 30px 90px -30px rgba(40,36,30,.55);
+    box-shadow:0 30px 90px -30px rgba(80,60,48,.45);
   }
 
-  /* ---------- shared bits ---------- */
+  /* ---------- 共通パーツ ---------- */
   .eyebrow{
     font-family:var(--serif);
     font-weight:500;
-    font-size:11px;
-    letter-spacing:.42em;
+    font-size:12px;
+    letter-spacing:.38em;
     text-transform:uppercase;
-    color:var(--stone-deep);
+    color:var(--ink-soft);
   }
-  .rule{ width:38px; height:1px; background:var(--clay); border:0; }
-  .section{ padding:74px 30px; }
-  .section-tight{ padding:56px 30px; }
+  .section{ padding:76px 26px; position:relative; }
 
-  /* dot-density divider — the signature motif, sparse→dense */
-  .dotband{
-    height:60px;
-    background-image:radial-gradient(var(--stone) 1px, transparent 1.4px);
-    background-size:13px 13px;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%,#000 55%,transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 45%,#000 55%,transparent);
-    opacity:.5;
+  /* 葉の影（右上にうっすら） */
+  .leafy::before{
+    content:""; position:absolute; top:-30px; right:-60px; width:300px; height:270px;
+    background:url(images/leaf-shadow.svg) no-repeat center/contain;
+    opacity:.13; pointer-events:none;
+    /* 画像の端で影が切れないよう、外側に向かって消えていくようにする */
+    -webkit-mask-image:radial-gradient(closest-side, #000 55%, transparent 100%);
+            mask-image:radial-gradient(closest-side, #000 55%, transparent 100%);
   }
+  .leafy.leaf-left::before{ right:auto; left:-80px; top:auto; bottom:-20px; transform:scaleX(-1) rotate(160deg); opacity:.09; }
+
+  /* 木漏れ日の背景。上端用と下端用の2枚に分けて、セクションの長さが変わっても間は地の色でつながる */
+  .komorebi{
+    --leaf-top:url(images/leaf-top.png);   /* 右上の葉の影（背景が透明な画像） */
+    --leaf-ratio:527 / 620;
+    --leaf-bottom-at:100px;                    /* 影の下端を、欄の上端から何pxの位置に置くか（見出しにかからない位置） */
+    background:url(images/komorebi-bottom.jpg) center bottom / 100% auto no-repeat;
+  }
+  /* 右上の葉の影。欄の上端より上（前の欄の終わり）まではみ出して、見出しにかからない位置に置く */
+  .komorebi::after{
+    content:""; position:absolute; right:0; top:0; z-index:0;
+    width:61%; aspect-ratio:var(--leaf-ratio);
+    background:var(--leaf-top) right top / 100% auto no-repeat;
+    transform:translateY(calc(-100% + var(--leaf-bottom-at)));
+    pointer-events:none;
+  }
+  .section > *{ z-index:1; }   /* 文字やカードは葉の影より手前に（前の欄のカードにも影がかからない） */
+  .cta.komorebi{ --leaf-bottom-at:183px; background-position:center calc(100% + 15px); }   /* 左下の葉は15pxほど下げる */
+  /* コース欄は、上のお悩み欄（サテンの背景）に影がかからないよう、欄の上端から始めて見出しの横に置く */
+  .courses.komorebi{ --leaf-top:url(images/leaf-top-course.png); }   /* コース欄は、見出しにかからない控えめな影（Photoshopで調整した版） */
+  .courses.komorebi::after{ transform:translateY(-10px); width:calc(61% - 18px); }   /* 葉の影そのものが10pxほど小さくなる幅／位置は欄の上端から10px上 */
+  /* コース欄だけ、左下の葉を「葉の飾り」と「Case Studies」の間まで下げて、葉全体が見えるようにする */
+  .courses.komorebi{ background:none; }
+  .courses.komorebi::before{
+    content:""; position:absolute; left:0; right:0; bottom:0;
+    aspect-ratio:940 / 446;
+    background:url(images/komorebi-bottom.jpg) center / 100% auto no-repeat;
+    transform:translateY(calc(46.6% + 11px));  /* 葉の中心を、飾りと見出しのちょうど中間へ */
+    pointer-events:none;
+  }
+  /* 「Our craft」の左上にも、「Case Studies」左上と同じ葉の影を置く（欄の上端からの位置関係も同じ） */
+  .phil::before{
+    content:""; position:absolute; left:0; right:0; top:0;
+    aspect-ratio:940 / 446;
+    background:url(images/komorebi-bottom.jpg) center / 100% auto no-repeat;
+    transform:translateY(calc(-53.4% + 11px));
+    pointer-events:none;
+  }
+  .section > *{ position:relative; }
+
+  /* 小枝つきの区切り線 */
+  .orn{ display:flex; align-items:center; justify-content:center; gap:14px; }
+  .orn::before, .orn::after{ content:""; height:1px; width:96px; background:linear-gradient(90deg, transparent, var(--line)); }
+  .orn::after{ background:linear-gradient(90deg, var(--line), transparent); }
+  .orn i{ width:82px; height:29px; background:url(images/orn-sprig.svg) no-repeat center/contain; }
+  .orn.sm::before, .orn.sm::after{ width:60px; }
+  .orn.sm i{ width:34px; height:20px; background-image:url(images/orn-leaf4.svg); }   /* 見出し下の小さい飾りは、葉っぱ4枚の形 */
+  .orn-gap{ padding:6px 0 0; }
 
   /* =========================================================
-     HERO
+     HERO（トップ）
      ========================================================= */
   .hero{
     position:relative;
-    padding:64px 30px 54px;
+    padding:150px 30px 70px;
     background:
-      radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.6), transparent 60%),
-      var(--pearl);
-    overflow:hidden;
+      /* 文字が読みやすいよう、左と下を白くぼかす */
+      /* 下端はページの地の色（--bg）とぴったり同じ色で終わらせ、境目を出さない */
+      linear-gradient(180deg, rgba(247,242,238,0) 70%, rgb(247,242,238) 100%),
+      linear-gradient(90deg, rgba(250,246,243,.75) 0%, rgba(250,246,243,.35) 45%, rgba(250,246,243,0) 70%),
+      url(images/hero-bg.jpg) center top / 100% auto no-repeat,
+      linear-gradient(180deg, #FBF8F5 0%, var(--bg) 100%);
   }
-  #dots{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hero::after{
+    display:none;  /* 背景写真に葉の影が入っているため非表示 */
+    /* 右下に葉の影 */
+    content:""; position:absolute; right:-70px; bottom:-130px; width:320px; height:290px; z-index:0;
+    background:url(images/leaf-shadow.svg) no-repeat center/contain;
+    transform:rotate(180deg); opacity:.1; pointer-events:none;
+    -webkit-mask-image:radial-gradient(closest-side, #000 55%, transparent 100%);
+            mask-image:radial-gradient(closest-side, #000 55%, transparent 100%);
+  }
   .hero-inner{ position:relative; z-index:2; }
-  .hero .eyebrow{ display:block; margin-bottom:26px; }
-  .hero-brand{
-    font-family:var(--serif);
-    font-size:15px;
-    letter-spacing:.3em;
-    color:var(--ink-soft);
-    text-transform:uppercase;
-  }
   .hero h1{
     font-family:var(--mincho);
     font-weight:500;
-    font-size:33px;
-    line-height:1.55;
+    font-size:min(33px, 8.4vw);
+    line-height:1.6;
     letter-spacing:.06em;
-    margin:22px 0 20px;
+    margin:0 0 26px;
+    /* 背景写真の上でも読みやすいよう、文字のまわりを地の色でふんわりぼかす */
+    text-shadow:
+      0 0 6px rgba(247,242,238,.95),
+      0 0 14px rgba(247,242,238,.9),
+      0 0 26px rgba(247,242,238,.8);
   }
-  .hero h1 .thin{ display:block; font-size:23px; color:var(--ink-soft); font-weight:400; margin-top:10px; }
+  .hero h1 .thin{
+    display:block; font-size:min(25px, 6.4vw); color:var(--ink-soft); font-weight:400;
+    letter-spacing:.14em; margin-top:26px; padding-top:30px; position:relative;
+  }
+  .hero h1 .thin::before{ content:""; position:absolute; left:0; top:0; width:40px; height:1px; background:var(--ink-soft); opacity:.6; }
   .hero-lead{
     font-size:14px;
     color:var(--ink-soft);
-    max-width:30em;
-    margin-bottom:38px;
+    line-height:2.05;
+    margin-bottom:40px;
   }
-  /* credential — a quiet stat, not a template hero number */
+  /* 実績の数字 */
   .cred{
-    display:flex; align-items:baseline; gap:14px;
-    padding-top:26px; border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:min(18px, 3.6vw);
+    padding-top:30px; border-top:1px solid var(--line);
   }
-  .cred-num{ font-family:var(--serif); font-size:52px; font-weight:500; line-height:.9; color:var(--ink); }
+  .cred-num{ font-family:var(--serif); font-size:min(52px, 12vw); font-weight:500; line-height:.9; color:var(--ink); padding-right:min(18px, 3.6vw); border-right:1px solid var(--line); }
   .cred-num small{ font-size:19px; }
-  .cred-txt{ font-family:var(--mincho); font-size:13px; line-height:1.7; color:var(--ink-soft); }
-  .cred-since{ display:block; font-family:var(--serif); letter-spacing:.15em; font-size:11px; color:var(--clay); }
+  .cred-txt{ font-family:var(--mincho); font-size:min(13px, 3.4vw); line-height:1.75; color:var(--ink-soft); }
+  .cred-since{ display:block; font-family:var(--mincho); letter-spacing:.08em; font-size:12.5px; color:var(--accent); }
 
   /* =========================================================
-     CASE — わたしに近い症例を
+     わたしに近い症例を
      ========================================================= */
-  .concern{ background:var(--sand); }
   .concern h2{
-    font-family:var(--mincho); font-weight:500; font-size:27px;
-    letter-spacing:.08em; line-height:1.5; margin:18px 0 6px;
+    font-family:var(--mincho); font-weight:500; font-size:29px;
+    letter-spacing:.08em; line-height:1.5; margin:0 0 8px;
   }
   .concern h2 .en{
-    display:block; font-family:var(--serif); font-size:12px; letter-spacing:.3em;
-    text-transform:uppercase; color:var(--clay); margin-bottom:14px; font-weight:600;
+    display:flex; align-items:center; gap:16px; font-family:var(--serif); font-size:12px; letter-spacing:.32em;
+    text-transform:uppercase; color:var(--ink-soft); margin-bottom:14px; font-weight:500;
   }
-  .concern p.sub{ font-size:13px; color:var(--ink-soft); margin-bottom:30px; }
-  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--white); padding:8px; border-radius:3px; box-shadow:0 14px 34px -24px rgba(40,36,30,.5); }
-  .chip{ appearance:none; border:0; padding:0; margin:0; cursor:pointer; background:var(--white); display:flex; flex-direction:column; transition:.4s var(--ease); }
-  .chip .clabel{ padding:11px 4px 9px; text-align:center; font-family:var(--mincho); font-size:14px; letter-spacing:.16em; color:var(--ink); background:var(--white); }
-  .chip .cimg{ position:relative; overflow:hidden; aspect-ratio:1/1; background:var(--sand); }
+  .concern h2 .en::after{ content:""; width:56px; height:1px; background:var(--line); }
+  .concern p.sub{ font-size:13px; color:var(--ink-soft); margin-bottom:28px; }
+  .grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px 10px;
+    background:var(--card); border:1px solid var(--card-line); padding:22px 12px 16px; border-radius:14px;
+    box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  .chip{ appearance:none; border:0; padding:0; margin:0; cursor:pointer; background:transparent; display:flex; flex-direction:column; align-items:stretch; transition:.4s var(--ease); }
+  .chip .clabel{ position:relative; padding:0 2px 12px; margin-bottom:10px; text-align:center; font-family:var(--mincho); font-size:15px; font-weight:500; letter-spacing:.14em; color:var(--ink); }
+  .chip .clabel::after{ content:""; position:absolute; left:50%; bottom:0; width:34px; height:1px; margin-left:-17px; background:var(--line); }
+  .chip .cimg{ position:relative; overflow:hidden; aspect-ratio:1/1; background:var(--bg-2); border-radius:8px; }
   .chip img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s var(--ease); }
   .chip:hover img, .chip:focus-visible img{ transform:scale(1.05); }
   .chip:hover, .chip:focus-visible{ outline:0; }
+  .concern{
+    padding-bottom:28px;
+    /* サテンの背景。上下は地の色に溶けこませて、前後のセクションと境目を出さない */
+    background:
+      linear-gradient(180deg, var(--bg) 0%, rgba(247,242,238,0) 14%, rgba(247,242,238,0) 84%, var(--bg) 100%),
+      url(images/satin-bg.jpg) center top / cover no-repeat;
+  }
+  .concern .orn{ margin-top:46px; }
 
   /* =========================================================
-     COURSES — density encodes coverage
+     3つのコース
      ========================================================= */
-  .courses{ background:var(--pearl); }
-  .courses .head{ text-align:center; margin-bottom:40px; }
+  .courses{ padding-top:40px; }
+  .courses .head{ text-align:center; margin-bottom:34px; }
+  .courses .eyebrow{ display:inline-block; padding-bottom:12px; position:relative; }
+  .courses .eyebrow::after{ content:""; position:absolute; left:50%; bottom:0; width:30px; height:1px; margin-left:-15px; background:var(--line); }
   .courses h2{
-    font-family:var(--mincho); font-weight:500; font-size:25px; letter-spacing:.09em; margin:16px 0 8px;
+    font-family:var(--mincho); font-weight:500; font-size:27px; line-height:1.6; letter-spacing:.1em; margin:18px 0 14px;
   }
-  .courses .head p{ font-size:13px; color:var(--ink-soft); }
+  .courses .head p{ font-size:13px; color:var(--ink-soft); line-height:2; }
   .course{
-    border:1px solid var(--line); border-radius:3px; background:var(--white);
-    padding:26px 24px; margin-bottom:16px; position:relative; overflow:hidden;
+    background:var(--card); border:1px solid var(--card-line); border-radius:12px;
+    padding:26px 26px 24px; margin-bottom:18px; position:relative; overflow:hidden;
+    box-shadow:var(--shadow);
   }
-  .course-top{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:14px; }
-  .course-name{ font-family:var(--serif); font-size:20px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--ink); }
-  .course-name span{ display:block; font-family:var(--mincho); font-size:12px; letter-spacing:.1em; color:var(--ink-soft); text-transform:none; margin-top:3px; }
-  .density{ width:72px; height:40px; border-radius:2px; background:var(--sand); position:relative; flex:none; overflow:hidden; }
-  .density::after{
-    content:""; position:absolute; inset:0;
-    background-image:radial-gradient(var(--ink) 1px, transparent 1.3px);
+  .course-top{ margin-bottom:14px; }
+  .course-name{ font-family:var(--serif); font-size:22px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--ink); line-height:1.2; }
+  .course-name span{ display:block; font-family:var(--mincho); font-size:12px; letter-spacing:.12em; color:var(--ink-soft); text-transform:none; margin-top:8px; font-weight:400; }
+  .density{ display:none; }  /* 見本に合わせて、密度の図は表示しない */
+  .course p{ font-size:13.5px; color:var(--ink-soft); line-height:1.95; }
+  .course .tag{
+    display:inline-block; font-family:var(--mincho); font-size:12px; letter-spacing:.08em; color:var(--ink);
+    border-radius:999px; padding:5px 16px; margin-bottom:14px;
+    /* ベタ塗りではなく、中央が明るいグラデーション */
+    background:linear-gradient(90deg, #EADBD2 0%, #F8F1EC 50%, #EADBD2 100%);
+    /* ぼかしなし1pxの影＋上ふちの細いハイライトで、ほんのり立体的に */
+    box-shadow:0 1px 0 rgba(150,118,100,.28), inset 0 1px 0 rgba(255,255,255,.7);
   }
-  .d1::after{ background-size:11px 11px; opacity:.55; }
-  .d2::after{ background-size:8px 8px;  opacity:.7; }
-  .d3::after{ background-size:5.5px 5.5px; opacity:.9; }
-  .course p{ font-size:13px; color:var(--ink-soft); line-height:1.85; }
-  .course .tag{ display:inline-block; font-family:var(--mincho); font-size:11px; letter-spacing:.1em; color:var(--clay); border:1px solid var(--clay-soft); border-radius:999px; padding:3px 12px; margin-bottom:12px; }
+  .courses{ padding-bottom:28px; }
+  .courses .orn{ margin-top:40px; }
 
   /* =========================================================
-     CASE STUDIES
+     Case Studies（症例・解説）
      ========================================================= */
-  .cases{ background:var(--taupe); }
-  .cases .head{ text-align:center; margin-bottom:8px; }
-  .cases .eyebrow{ color:var(--ink-soft); }
-  .cases h2{ font-family:var(--serif); font-size:40px; letter-spacing:.06em; font-weight:500; margin:8px 0 4px; }
+  .cases{ padding-top:40px; padding-bottom:40px; }
+  .cases .head{ text-align:center; margin-bottom:6px; }
+  .cases h2{ font-family:var(--serif); font-size:42px; letter-spacing:.06em; font-weight:500; margin:0 0 6px; line-height:1.3; }
+  .cases .head .orn{ margin-bottom:8px; }
   .cases .head .jp{ font-family:var(--mincho); font-size:13px; letter-spacing:.2em; color:var(--ink-soft); }
 
   .filters{
-    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
-    margin:30px 0 34px;
+    display:flex; flex-wrap:wrap; gap:10px 8px; justify-content:center;
+    margin:26px 0 30px;
   }
   .filter{
-    appearance:none; cursor:pointer; font-family:var(--mincho); font-size:12.5px; letter-spacing:.08em;
-    color:var(--ink-soft); background:transparent; border:1px solid var(--line);
-    padding:7px 15px; border-radius:999px; transition:.3s var(--ease);
+    appearance:none; cursor:pointer; font-family:var(--mincho); font-size:13px; letter-spacing:.08em;
+    color:var(--ink); background:var(--card); border:1px solid var(--line);
+    padding:8px 18px; border-radius:999px; transition:.3s var(--ease);
   }
-  .filter[aria-pressed="true"]{ background:var(--ink); color:var(--white); border-color:var(--ink); }
-  .filter:hover{ border-color:var(--ink); color:var(--ink); }
-  .filter[aria-pressed="true"]:hover{ color:var(--white); }
+  .filter[aria-pressed="true"]{ background:var(--mauve); color:var(--white); border-color:var(--mauve); }
+  .filter:hover{ border-color:var(--mauve); }
 
   .case{
-    background:var(--pearl); border-radius:4px; overflow:hidden;
-    margin-bottom:20px; box-shadow:0 12px 30px -22px rgba(40,36,30,.5);
+    background:var(--card); border:1px solid var(--card-line); border-radius:12px; overflow:hidden;
+    margin-bottom:22px; box-shadow:var(--shadow);
   }
   .case-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 22px 0; }
-  .case-course{ font-family:var(--serif); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--clay); font-weight:600; }
-  .case-who{ font-family:var(--mincho); font-size:12px; letter-spacing:.14em; color:var(--white); background:var(--stone-deep); padding:5px 12px; border-radius:2px; }
+  .case-course{ font-family:var(--serif); font-size:13px; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; }
+  .case-who{ font-family:var(--mincho); font-size:12.5px; letter-spacing:.1em; color:var(--white); background:var(--mauve); padding:5px 13px; border-radius:4px; }
 
   /* 症例写真 — Before/After が合成済みの画像を、そのまま1枚で表示 */
-  .shot{ margin-top:16px; background:var(--sand); position:relative; }
+  .shot{ margin-top:16px; background:var(--bg-2); position:relative; }
   .shot img{ width:100%; height:auto; display:block; }
   .shot-ph{
     aspect-ratio:3/2; display:flex; align-items:center; justify-content:center;
-    background-image:radial-gradient(var(--stone) 1px, transparent 1.3px); background-size:12px 12px;
-    color:var(--stone-deep); font-family:var(--serif); font-size:11px; letter-spacing:.24em;
+    color:var(--ink-soft); font-family:var(--serif); font-size:11px; letter-spacing:.24em;
   }
 
-  .case-body{ padding:22px; }
-  .case-title{ font-family:var(--mincho); font-weight:500; font-size:18px; line-height:1.6; letter-spacing:.04em; margin-bottom:12px; }
-  .case-desc{ font-size:13px; color:var(--ink-soft); line-height:1.9; }
-  .voice{ margin-top:18px; }
+  .case-body{ padding:24px 22px 26px; }
+  .case-title{ font-family:var(--mincho); font-weight:500; font-size:18.5px; line-height:1.6; letter-spacing:.04em; margin-bottom:12px; }
+  .case-desc{ font-size:13.5px; color:var(--ink-soft); line-height:1.95; }
+  .voice{ margin-top:20px; }
   .voice-lab{
-    display:inline-block; font-family:var(--mincho); font-size:12px; letter-spacing:.28em;
-    color:var(--white); background:var(--clay); padding:6px 16px; border-radius:2px; margin-bottom:12px;
+    display:inline-block; font-family:var(--mincho); font-size:12.5px; letter-spacing:.2em;
+    color:var(--white); background:var(--mauve); padding:6px 16px; border-radius:4px; margin-bottom:12px;
   }
-  .voice p{ font-size:13px; color:var(--ink-soft); line-height:1.9; }
-  .voice cite{ display:block; font-style:normal; font-size:11px; color:var(--stone-deep); margin-top:8px; font-family:var(--serif); letter-spacing:.06em; }
+  .voice p{ font-size:13.5px; color:var(--ink-soft); line-height:1.95; }
+  .voice cite{ display:block; font-style:normal; font-size:11px; color:var(--ink-soft); margin-top:8px; font-family:var(--serif); letter-spacing:.06em; }
 
   /* =========================================================
-     PHILOSOPHY
+     「自然」に見えることを〜（見本なし。全体のトーンに合わせる）
      ========================================================= */
-  .phil{ background:var(--ink); color:var(--pearl); }
-  .phil .eyebrow{ color:var(--clay-soft); }
-  .phil h2{ font-family:var(--mincho); font-weight:500; font-size:24px; line-height:1.6; letter-spacing:.06em; margin:16px 0 30px; }
-  .phil-item{ padding:22px 0; border-top:1px solid rgba(255,255,255,.14); }
-  .phil-item:last-child{ border-bottom:1px solid rgba(255,255,255,.14); }
+  .phil{ text-align:center; padding-top:40px; }
+  .phil .eyebrow{ display:inline-block; padding-bottom:12px; position:relative; }
+  .phil .eyebrow::after{ content:""; position:absolute; left:50%; bottom:0; width:30px; height:1px; margin-left:-15px; background:var(--line); }
+  .phil h2{ font-family:var(--mincho); font-weight:500; font-size:24px; line-height:1.7; letter-spacing:.08em; margin:18px 0 28px; }
+  .phil-list{
+    text-align:left; background:var(--card); border:1px solid var(--card-line); border-radius:12px;
+    padding:6px 24px; box-shadow:var(--shadow);
+  }
+  .phil-item{ padding:22px 0; border-top:1px solid var(--line); }
+  .phil-item:first-child{ border-top:0; }
   .phil-item h3{ font-family:var(--mincho); font-weight:500; font-size:16px; letter-spacing:.08em; margin-bottom:8px; display:flex; gap:12px; align-items:baseline; }
-  .phil-item h3 em{ font-family:var(--serif); font-style:italic; font-size:15px; color:var(--clay-soft); }
-  .phil-item p{ font-size:13px; color:rgba(243,240,235,.72); line-height:1.9; }
+  .phil-item h3 em{ font-family:var(--serif); font-style:normal; font-size:18px; color:var(--accent); }
+  .phil-item p{ font-size:13.5px; color:var(--ink-soft); line-height:1.95; }
 
   /* =========================================================
-     CTA
+     締め（無料カウンセリング）
      ========================================================= */
-  .cta{ background:var(--sand); text-align:center; }
-  .cta h2{ font-family:var(--mincho); font-weight:500; font-size:24px; line-height:1.6; letter-spacing:.06em; margin:18px 0 14px; }
-  .cta p{ font-size:13px; color:var(--ink-soft); margin-bottom:32px; }
+  .cta{ text-align:center; padding:80px 26px 86px; }
+  .cta .eyebrow{ letter-spacing:.42em; font-size:12px; }
+  .cta .orn{ margin:16px 0 26px; }
+  .cta h2{ font-family:var(--mincho); font-weight:600; font-size:27px; line-height:1.65; letter-spacing:.1em; margin:0 0 24px; }
+  .mode{
+    display:inline-flex; align-items:center; gap:14px;
+    font-family:var(--mincho); font-size:16px; letter-spacing:.14em; color:var(--ink);
+    border:1px solid var(--line); background:rgba(255,255,255,.4); border-radius:999px; padding:10px 26px; margin-bottom:26px;
+  }
+  .mode svg{ width:30px; height:22px; color:var(--accent); flex:none; }
+  .mode .or{ font-family:var(--serif); font-size:16px; letter-spacing:.06em; color:var(--ink-soft); padding:0 2px; }
+  .mode .m{ display:inline-flex; align-items:center; gap:8px; }
+  .cta p{ font-size:min(13.5px, 3.1vw); letter-spacing:0; color:var(--ink-soft); line-height:2.1; margin-bottom:34px; }
   .btns{ display:flex; flex-direction:column; gap:12px; }
   .btn{
     display:flex; align-items:center; justify-content:center; gap:10px;
     font-family:var(--mincho); font-size:15px; letter-spacing:.14em; text-decoration:none;
-    padding:18px; border-radius:3px; transition:.35s var(--ease);
+    padding:18px; border-radius:999px; transition:.35s var(--ease);
   }
-  .btn-primary{ background:var(--clay); color:var(--white); }
-  .btn-primary:hover{ background:#a9744f; transform:translateY(-2px); }
+  .btn-primary{ background:var(--mauve); color:var(--white); }
+  .btn-primary:hover{ background:#957565; transform:translateY(-2px); }
   .btn-ghost{ background:transparent; color:var(--ink); border:1px solid var(--ink); }
   .btn-ghost:hover{ background:var(--ink); color:var(--white); }
   .btn .en{ font-family:var(--serif); font-size:11px; letter-spacing:.2em; opacity:.8; text-transform:uppercase; }
 
-  footer{ background:var(--ink); color:rgba(243,240,235,.6); text-align:center; padding:34px 30px; }
-  footer .fb{ font-family:var(--serif); font-size:14px; letter-spacing:.28em; color:var(--pearl); text-transform:uppercase; margin-bottom:8px; }
+  footer{ background:rgba(255,255,255,.45); border-top:1px solid var(--card-line); color:var(--ink-soft); text-align:center; padding:30px 30px; }
+  footer .fb{ font-family:var(--serif); font-size:14px; letter-spacing:.28em; color:var(--ink); text-transform:uppercase; margin-bottom:4px; }
   footer small{ font-size:11px; letter-spacing:.08em; }
 
-  /* ---------- reveal animation ---------- */
+  /* ---------- スクロールでふわっと表示 ---------- */
   .reveal{ opacity:0; transform:translateY(22px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
   .reveal.in{ opacity:1; transform:none; }
 
@@ -262,11 +354,12 @@
     html{ scroll-behavior:auto; }
   }
   @media (max-width:380px){
-    .section{ padding:60px 22px; }
-    .hero{ padding:52px 22px 46px; }
-    .hero h1{ font-size:29px; }
-    .grid{ gap:8px; }
-    .chip{ font-size:14px; padding:16px 4px; }
+    .section{ padding-left:20px; padding-right:20px; }
+    .hero{ padding:120px 22px 56px; }
+    .grid{ gap:16px 8px; padding:18px 10px 14px; }
+    .chip .clabel{ font-size:14px; letter-spacing:.08em; }
+    .cases h2{ font-size:36px; }
+    .mode{ padding:9px 18px; gap:10px; font-size:15px; }
   }
 </style>
 </head>
@@ -275,10 +368,9 @@
 
   <!-- ================= HERO ================= -->
   <header class="hero">
-    <canvas id="dots"></canvas>
     <div class="hero-inner">
       <h1>
-        猫っ毛や後頭部のつむじ割れ、傷跡に自然な密度感を
+        猫っ毛や後頭部の<br>つむじ割れ、傷跡に<br>自然な密度感を
         <span class="thin">頭皮アートメイク症例集</span>
       </h1>
       <p class="hero-lead">
@@ -293,8 +385,6 @@
       </div>
     </div>
   </header>
-
-  <div class="dotband"></div>
 
   <!-- ================= CASE ================= -->
   <section class="section concern reveal">
@@ -311,10 +401,11 @@
       <button class="chip" data-jump="傷跡"><span class="clabel">傷跡</span><span class="cimg"><img src="images/concern-kizuato.jpg" alt="傷跡" loading="lazy"></span></button>
       <button class="chip" data-jump="他院修正"><span class="clabel">他院修正</span><span class="cimg"><img src="images/concern-shusei.jpg" alt="他院修正" loading="lazy"></span></button>
     </div>
+    <div class="orn" aria-hidden="true"><i></i></div>
   </section>
 
   <!-- ================= COURSES ================= -->
-  <section class="section courses reveal">
+  <section class="section courses komorebi reveal">
     <div class="head">
       <span class="eyebrow">Course</span>
       <h2>施術範囲で選ぶ、<br>3つのコース</h2>
@@ -347,14 +438,14 @@
       <span class="tag">広範囲の透け感・猫っ毛</span>
       <p>広い透け感や細く繊細な髪に。3回に分けて少しずつ密度を重ねることで、黒さの密度が十分に積み上がり、時間が経っても自然な仕上がりが続きます。</p>
     </div>
+    <div class="orn" aria-hidden="true"><i></i></div>
   </section>
-
-  <div class="dotband"></div>
 
   <!-- ================= CASE ================= -->
   <section class="section cases">
     <div class="head reveal">
       <h2>Case Studies</h2>
+      <div class="orn sm" aria-hidden="true"><i></i></div>
       <div class="jp">/ 症例・解説</div>
     </div>
 
@@ -376,6 +467,7 @@
     <span class="eyebrow">Our craft</span>
     <h2>「自然」に見えることを<br>なにより大切にしています</h2>
 
+    <div class="phil-list">
     <div class="phil-item">
       <h3><em>01</em> ドットサイズの調整</h3>
       <p>大きすぎるドットは不自然さや滲みの原因に。髪の色味・太さ、そして地肌の状態に合わせて、一点一点ドットサイズを見極めます。</p>
@@ -388,13 +480,28 @@
       <h3><em>03</em> 頭皮ケアも含めて、二人三脚で</h3>
       <p>ドットの発色はや仕上がりはその上に重なる皮膚の状態に左右されます。より綺麗な仕上がりを目指すため、ご自宅での保湿ケアも並行しながら施術を行います。</p>
     </div>
+    </div>
   </section>
 
   <!-- ================= CTA ================= -->
-  <section class="section cta reveal">
+  <section class="section cta komorebi reveal">
     <span class="eyebrow">Thank you for reading</span>
+    <div class="orn sm" aria-hidden="true"><i></i></div>
     <h2>無料カウンセリングも<br>ご活用ください</h2>
-    <p>頭皮アートメイクはあくまでもお悩み軽減の選択肢の一つ。ヒアリングをした上で最適な施術・治療をご提案いたします。</p>
+    <!-- カウンセリング方法（対面・オンラインどちらも可） -->
+    <div class="mode">
+      <span class="m">
+        <svg viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="9" cy="6" r="3.4"/><path d="M2.5 20v-2.5a6.5 6.5 0 0 1 13 0V20"/><circle cx="21" cy="6" r="3.4"/><path d="M14.5 20v-2.5a6.5 6.5 0 0 1 13 0V20"/><path d="M1 20.5h28"/></svg>
+        対面
+      </span>
+      <span class="or">or</span>
+      <span class="m">
+        <svg viewBox="0 0 30 22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="3" width="20" height="13" rx="1.2"/><path d="M1.5 19.5h27l-2-3.5h-23z"/></svg>
+        オンライン
+      </span>
+    </div>
+    <p>頭皮アートメイクはあくまでもお悩み軽減の選択肢の一つ。<br>ヒアリングをした上で最適な施術・治療をご提案いたします。</p>
+    <div class="orn" aria-hidden="true"><i></i></div>
     <!-- <div class="btns">
       <a class="btn btn-primary" href="#">ご予約・カウンセリング<span class="en">Booking</span></a>
       <a class="btn btn-ghost" href="#">LINEで相談する<span class="en">LINE</span></a>
@@ -587,43 +694,6 @@ function observeReveal(){
   },{threshold:.12, rootMargin:"0px 0px -8% 0px"});
   document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
 }
-
-/* ---------------- hero dot field ---------------- */
-(function(){
-  const c = document.getElementById('dots');
-  const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const ctx = c.getContext('2d');
-  let w,h,dpr, pts=[];
-  function size(){
-    dpr = Math.min(window.devicePixelRatio||1, 2);
-    w = c.clientWidth; h = c.clientHeight;
-    c.width = w*dpr; c.height = h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    build();
-  }
-  function build(){
-    pts = [];
-    const n = Math.round(w*h/2600);
-    for(let i=0;i<n;i++){
-      // density biased toward the lower band, echoing a scalp "fill"
-      const y = Math.pow(Math.random(),1.5)*h;
-      pts.push({x:Math.random()*w, y, r:Math.random()*1.1+.5, a:0, ta:Math.random()*.5+.12, sp:Math.random()*.006+.002});
-    }
-  }
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    for(const p of pts){
-      if(p.a < p.ta) p.a += p.sp;
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(120,112,102,${p.a})`;
-      ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fill();
-    }
-    if(!reduce) requestAnimationFrame(draw);
-  }
-  window.addEventListener('resize', size, {passive:true});
-  size();
-  if(reduce){ pts.forEach(p=>p.a=p.ta); }
-  draw();
-})();
 
 render("all");
 observeReveal();
